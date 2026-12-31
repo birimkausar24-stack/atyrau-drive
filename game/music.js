@@ -1,7 +1,15 @@
 // Radio: four original stations synthesised live, plus the player's own audio files, kept only in this browser (IndexedDB).
 const db = () => new Promise((ok, no) => { const q = indexedDB.open('atyrau-music', 1); q.onupgradeneeded = () => q.result.createObjectStore('s', { autoIncrement: true }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
 const run = async (mode, f) => { const d = await db(); try { return await new Promise((ok, no) => { const t = d.transaction('s', mode), q = f(t.objectStore('s')); t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => no(t.error); }); } finally { d.close(); } };
-const clean = n => n.replace(/\.[^.]+$/, '').replace(/[_\s]+/g, ' ').trim() || '♪';
+// "TURAR - BIR ADAM (Official video)turar.mp3" becomes "TURAR – BIR ADAM"
+const JUNK = 'official|video|clip|klip|audio|lyrics?|tik ?tok|version|mood|premiere|remastered|muzz?|mp3|kbps|vhq|hq|hd|4k|amen|клип|видео|аудио|официальн\\S*|премьера\\S*|текст|скачать|тик ?ток|версия|сөзі|жаңа|хит|\\d{4}';
+export const clean = n => {
+  let s = n.normalize('NFC').replace(/\.(mp3|m4a|ogg|wav|flac|aac|mp4)$/i, '').replace(/^[0-9a-f]{8}-(?=\D)/, '').replace(/[_\s]+/g, ' ').trim(); const base = s;
+  s = s.replace(/\[[^\]]*\]|\{[^}]*\}/g, ' ').replace(new RegExp(`\\([^)]*(${JUNK})[^)]*\\)`, 'gi'), ' ').replace(/\(\s*\d*\s*\)/g, ' ');
+  s = s.replace(/[|｜•].*$/, '').replace(/(^|[\s(-])(official\s+(music\s+)?(video|audio)|(music\s+)?video\s*[ck]lip|tik\s*tok\s+version|lyrics?\s+video|v?hq|320\s*kbps|\d{3,4}p|официальн\S*\s+(клип|видео|аудио)|премьера\S*(\s+(клипа|песни|трека))?)(?=$|[\s)-])/gi, '$1').replace(/\(\s*\)/g, ' ').replace(/\s*[-–—]+\s+|\s+[-–—]+\s*/g, ' – ').replace(/\s+([,.])/g, '$1').replace(/\s+/g, ' ').replace(/^[\s–,.-]+|[\s–,.(-]+$/g, '');
+  const p = s.split(' – '); if (p.length > 1) { const a = p[0].trim(), t = p[p.length - 1]; if (a.length > 2 && t.length > a.length + 1 && t.toLowerCase().endsWith(' ' + a.toLowerCase())) p[p.length - 1] = t.slice(0, -a.length - 1); s = p.filter(Boolean).join(' – '); }
+  return /\p{L}/u.test(s) ? s : base || '♪';
+};
 export const STATIONS = [{ id: 'dombra', kk: 'Домбыра', ru: 'Домбра', d: ['Шапшаң күй ырғағы', 'Быстрый ритм кюя'] }, { id: 'night', kk: 'Түнгі Атырау', ru: 'Ночной Атырау', d: ['Синтвейв, түнде айдауға', 'Синтвейв для ночной езды'] }, { id: 'toi', kk: 'Той бит', ru: 'Той бит', d: ['Домбыра мен би ырғағы', 'Домбра и танцевальный бит'] }, { id: 'lofi', kk: 'Дала lo-fi', ru: 'Степной lo-fi', d: ['Баяу, тыныш', 'Медленно и спокойно'] }];
 const hz = n => 440 * 2 ** ((n - 69) / 12), R = a => a[Math.random() * a.length | 0];
 export class Radio {
@@ -11,9 +19,10 @@ export class Radio {
   stop() { this.cur = ''; this.el?.pause(); const o = this.src; this.src = null; try { o?.stop(); } catch { } if (this.bus) { const b = this.bus; b.gain.setTargetAtTime(0, this.ac.currentTime, .12); setTimeout(() => b.disconnect(), 900); this.bus = null; } }
   play(id) { if (!this.ac) return; this.stop(); if (id === 'files') return this.file(this.fi); if (!STATIONS.some(s => s.id === id)) return; this.cur = id; this.bus = this.ac.createGain(); this.bus.connect(this.out); this.bus.connect(this.rev); this.n = 0; this.t = this.ac.currentTime + .08; this.mot = null; }
   // songs saved on an earlier visit
-  async load() { try { const [ks, vs] = await Promise.all([run('readonly', o => o.getAllKeys()), run('readonly', o => o.getAll())]); this.files.unshift(...vs.map((v, i) => ({ name: v.name, f: v.f, id: ks[i], url: URL.createObjectURL(v.f) }))); } catch (e) { console.warn('music', e?.message); } }
+  async load() { try { const [ks, vs] = await Promise.all([run('readonly', o => o.getAllKeys()), run('readonly', o => o.getAll())]); this.files.unshift(...vs.map((v, i) => ({ name: v.own ? v.name : clean(v.f.name || v.name), own: v.own, f: v.f, id: ks[i], url: URL.createObjectURL(v.f) }))); } catch (e) { console.warn('music', e?.message); } }
   // adds songs, starts the first new one; false when the browser could not keep them for the next visit
   async add(fs) { const k = this.files.length; for (const f of fs) if ((/^audio\//.test(f.type) || /\.(mp3|m4a|ogg|wav|flac|aac)$/i.test(f.name)) && !this.files.some(q => q.f.size === f.size && q.name === clean(f.name))) this.files.push({ name: clean(f.name), url: URL.createObjectURL(f), f }); const nw = this.files.slice(k); if (nw.length) { this.stop(); this.file(k); } let ok = true; for (const q of nw) try { q.id = await run('readwrite', o => o.add({ name: q.name, f: q.f })); } catch { ok = false; } navigator.storage?.persist?.().catch(() => { }); return ok; }
+  rename(i, n) { const q = this.files[i]; n = n?.trim().slice(0, 80); if (!q || !n) return; q.name = n; q.own = true; if (q.id) run('readwrite', o => o.put({ name: n, f: q.f, own: true }, q.id)).catch(() => { }); }
   drop(i) { const q = this.files[i]; if (!q) return; const on = this.cur === 'files' && this.fi === i; if (on) this.stop(); this.files.splice(i, 1); if (this.fi > i) this.fi--; URL.revokeObjectURL(q.url); if (q.id) run('readwrite', o => o.delete(q.id)).catch(() => { }); if (on && this.files.length) this.file(i); }
   file(i) { if (!this.files.length) return; this.fi = (i + this.files.length) % this.files.length; this.stop(); this.cur = 'files'; this.el.src = this.files[this.fi].url; this.el.volume = Math.min(1, this.vol); this.el.play().catch(() => { }); this.onfile?.(); }
   // plucked string (Karplus-Strong), rendered once for each note
