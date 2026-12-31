@@ -1,0 +1,1 @@
+{"name":"atyrau-drive-server","private":true,"scripts":{"start":"node server.js"},"dependencies":{"ws":"^8"}}
