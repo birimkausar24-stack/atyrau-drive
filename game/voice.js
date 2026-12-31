@@ -7,9 +7,10 @@ export function encode(f) { // Float32 -> base64; every packet starts with its o
 }
 export function decode(s) { let t; try { t = atob(s); } catch { return null; } const n = t.length; if (n < 8 || n > 700) return null; let p = t.charCodeAt(0) | t.charCodeAt(1) << 8; if (p > 32767) p -= 65536; let i = cl(t.charCodeAt(2), 0, 88); const f = new Float32Array((n - 3) * 2); for (let k = 3; k < n; k++) { const b = t.charCodeAt(k); for (let h = 0; h < 2; h++) { const c = b >> h * 4 & 15, st = ST[i]; let v = st >> 3; if (c & 4) v += st; if (c & 2) v += st >> 1; if (c & 1) v += st >> 2; p = cl(c & 8 ? p - v : p + v, -32768, 32767); i = cl(i + IX[c & 7], 0, 88); f[(k - 3) * 2 + h] = p / 32768; } } return f; }
 export class Voice {
-  constructor(net) { this.net = net; this.mic = false; this.hear = true; this.ring = []; this.seq = 0; this.level = 0; this.hang = 0; }
-  init(ac) { this.ac = ac; this.out = ac.createGain(); this.out.gain.value = this.hear ? 1 : 0; const c = ac.createDynamicsCompressor(); this.out.connect(c).connect(ac.destination); }
-  listen(on) { this.hear = on; if (this.out) this.out.gain.setTargetAtTime(on ? 1 : 0, this.ac.currentTime, .03); }
+  constructor(net) { this.net = net; this.mic = false; this.hear = true; this.ring = []; this.seq = 0; this.level = 0; this.hang = 0; this.vol = 1; }
+  init(ac) { this.ac = ac; this.out = ac.createGain(); this.out.gain.value = this.hear ? this.vol : 0; const c = ac.createDynamicsCompressor(); this.out.connect(c).connect(ac.destination); }
+  listen(on) { this.hear = on; if (this.out) this.out.gain.setTargetAtTime(on ? this.vol : 0, this.ac.currentTime, .03); }
+  loud(v) { this.vol = v; this.listen(this.hear); }
   async start() { // call from a click; throws when the microphone is refused
     if (this.mic || this.wait) return; this.wait = true; try {
       const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), ac = this.ac; this.st = st; const src = this.src = ac.createMediaStreamSource(st), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4600; const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 110; const z = ac.createGain(); z.gain.value = 0; src.connect(hp).connect(lp); z.connect(ac.destination); let pr;
