@@ -1,5 +1,5 @@
 // Studio where the car is chosen; it runs while the city is still loading.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { Car } from './cars.js';
 import { Person } from './people.js';
 import { canvas, tex } from './gfx.js';

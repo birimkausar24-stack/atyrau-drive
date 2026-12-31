@@ -1,6 +1,6 @@
 import { stage, X, Y, box } from './stage.js';
 import { keyboard, askText } from './keys.js';
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { World } from './world.js';
 import { City } from './city.js';
 import { Sky } from './sky.js';
@@ -23,18 +23,21 @@ import { Rtc } from './rtc.js';
 import { Radio, STATIONS } from './music.js';
 import { Traffic } from './traffic.js';
 import { PLACES, S, CREDITS } from './places.js';
-const $ = q => document.querySelector(q), touch = matchMedia('(pointer:coarse)').matches, low = touch || (navigator.hardwareConcurrency || 8) <= 4, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+// A tab killed for lack of memory never fires 'pagehide'. When the last visit ended that way, a touch device starts with light graphics for a week.
+function crashed() { const K = 'atyrau-run', L = 'atyrau-lean'; let c = false; try { const now = Date.now(); if (now - (+localStorage.getItem(K) || 0) < 3e5) localStorage.setItem(L, now); c = now - (+localStorage.getItem(L) || 0) < 6048e5; const on = () => localStorage.setItem(K, Date.now()), off = () => localStorage.removeItem(K); on(); setInterval(() => document.hidden || on(), 20000); addEventListener('pagehide', off); addEventListener('pageshow', on); document.addEventListener('visibilitychange', () => document.hidden ? off() : on()); } catch { } return c; }
+const $ = q => document.querySelector(q), touch = matchMedia('(pointer:coarse)').matches, low = touch || (navigator.hardwareConcurrency || 8) <= 4, lean = touch && crashed(), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const online = enabled ? new Online() : null; let acc = null;
 if (touch) document.body.classList.add('touch');
 const save = { lang: 'kk', money: 20000, car: 'camry', color: PAINTS[0], name: '', plate: '777 ATR', reg: '06', tune: 0, net: 0, code: '', gfx: low ? 0 : 1, radio: '', vol: .6, seen: [], sex: 'm', look: 0, hist: [], room: null, mix: { car: .65, say: .65, fx: .65 }, hear: true, time: 1, weather: 0, traffic: 2, sound: true, pos: null, v: 2 };
 try { Object.assign(save, JSON.parse(localStorage.getItem('atyrau-drive') || '{}')); } catch { }
 const tidy = () => { if (!save.gv) { save.gv = 1; if (touch && (navigator.hardwareConcurrency || 8) > 4) save.gfx = 1; } save.car = { sedan: 'camry', hatch: 'cobalt', suv: 'lc100', sport: 'm3', lc300: 'lc250', lx: 'lc100', prado: 'lc250', hilux: 'lc100', sonata: 'malibu', m5: 'm3', gclass: 'lc250', p911: 'm3', niva: 'lc100', priora: 'gentra' }[save.car] || save.car; if (save.net === 2) save.net = 0; if (!LOOKS[save.sex]) save.sex = 'm'; save.look = [0, 1, 2, 3, 4].includes(save.look) ? save.look : 0; if (!Array.isArray(save.hist)) save.hist = []; { const m = save.mix && typeof save.mix === 'object' ? save.mix : {}; save.mix = {}; for (const k of ['car', 'say', 'fx']) save.mix[k] = Number.isFinite(m[k]) ? clamp(m[k], 0, 1) : .65; } delete save.shirt; if (!MODELS.some(m => m.id === save.car)) save.car = 'camry'; if (!PAINTS.includes(save.color)) save.color = PAINTS[0]; save.name = cleanName(save.name); save.plate = cleanPlate(save.plate); save.reg = cleanPlate(save.reg).slice(0, 2); delete save.own; }; tidy();
+if (lean) save.gfx = 0;
 const lookId = () => LOOKS[save.sex][save.look]; const store = () => { if (acc?.in) return online.save(save); if (online && !acc?.guest) return; try { localStorage.setItem('atyrau-drive', JSON.stringify(save)); } catch { } };
 let L = S[save.lang] || S.kk; const li = () => save.lang === 'ru' ? 1 : 0, fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') + ' ₸', dist = m => m < 995 ? Math.round(m / 10) * 10 + ' м' : (m / 1000).toFixed(1).replace('.', ',') + ' км';
 
 // ---------- renderer
-const R = new T.WebGLRenderer({ canvas: $('#gl'), antialias: true, powerPreference: 'high-performance' }); let pr = Math.min(devicePixelRatio, low ? 1.4 : 1.75), fx = null;
-R.setPixelRatio(pr); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; const view = new T.Scene(), scene = new T.Group(), cam = new T.PerspectiveCamera(58, 1, .3, 3200), FAR = low ? 850 : 1350; view.add(scene); scene.add(cam);
+const R = new T.WebGLRenderer({ canvas: $('#gl'), antialias: !lean, powerPreference: 'high-performance' }); let pr = Math.min(devicePixelRatio, lean ? 1 : low ? 1.4 : 1.75), fx = null;
+R.setPixelRatio(pr); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; const view = new T.Scene(), scene = new T.Group(), cam = new T.PerspectiveCamera(58, 1, .3, 3200), FAR = lean ? 600 : low ? 850 : 1350; view.add(scene); scene.add(cam);
 const rc = new T.PerspectiveCamera(62, 1, .06, 120); const resize = () => { const w = stage.w, h = stage.h, up = w < h; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = up ? 68 : 58; cam.updateProjectionMatrix(); rc.aspect = w / h; rc.fov = up ? 76 : 62; rc.updateProjectionMatrix(); if (fp) { fp = false; } fx?.size(w, h, pr); };
 const quality = t => { fx?.dispose(); fx = save.gfx ? new FX(R, view, cam, 4, t || (low ? 1 : 2)) : null; fx?.size(stage.w, stage.h, pr); };
 function origin(x, z) { if (Math.abs(x - org.x) < 2500 && Math.abs(z - org.z) < 2500) return; org.x = Math.round(x / 1000) * 1000; org.z = Math.round(z / 1000) * 1000; scene.position.set(-org.x, 0, -org.z); ribbon(); }
@@ -339,5 +342,6 @@ let nq = 0; function step(dt) {
   if (city.flame) { const s = 1 + Math.sin(sky.u.t.value * 9) * .14 + Math.sin(sky.u.t.value * 23) * .1; city.flame.scale.set(1, s, 1); } if (pin.visible) { pin.children[1].rotation.y += dt * 2; pin.children[1].position.y = 8 + Math.sin(sky.u.t.value * 3) * .5; }
   if (started) { engine(Math.abs(V.f || 0), V.thr || 0, V.slip || 0); ac5 += dt; if (ac5 > .2) { ac5 = 0; street(); if (online) { voice.talk(); $('#nav [data-n=mic]')?.classList.toggle('say', voice.mic && voice.level > .012); } } ac12 += dt; if (ac12 > .07 && !open) { ac12 = 0; miniMap(); } $('#speed b').textContent = Math.round((mode === 'car' ? Math.hypot(V.vx, V.vz) : room ? Q.v : F.v) * 3.6); }
 }
+window.booted = true; $('#gl').addEventListener('webglcontextlost', e => { e.preventDefault(); try { localStorage.setItem('atyrau-lean', Date.now()); } catch { } store(); setTimeout(() => location.reload(), 600); });
 window.game = { online, get acc() { return acc; },  set hold(v) { hold = v; }, quality,  get ready() { return ready; }, get started() { return started; }, get studio() { return studio; }, V, F, P, save, step, W: () => W, city: () => city, traffic: () => traffic, setGoal, target, PLACES, env, R, view, scene, cam, net, radio, get eng() { return eng; }, get AC() { return AC; }, travel, TOWNS, origin, get fx() { return fx; }, get busy() { return busy; }, get car() { return car; }, get pilot() { return pilot; }, get route() { return route; }, get goal() { return goal; }, get job() { return job; }, get foot() { return foot; }, get rc() { return rc; }, get T() { return traffic; }, setYaw(a) { camYaw = a; orbit.a = 0; }, get police() { return police; }, get room() { return room; }, get body() { return body; }, get trans() { return trans; }, Q, phone, voice, enter, leave, toggleFoot, set cm(v) { camMode = v; }, orbit, doIt, get doing() { return doing; }, stars, setMode(v) { mode = v; }, get mode() { return mode; } };
 boot();

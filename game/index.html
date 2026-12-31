@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script>
+// If the game cannot start, say why instead of leaving an empty screen
+(function () {
+  var shown = 0; window.bootError = function (why) {
+    if (shown || window.booted) return; shown = 1; var d = document.createElement('div'); d.setAttribute('role', 'alert'); d.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:999;background:#04303f;color:#fff;padding:32px 24px;font:500 18px/1.5 Arial,sans-serif;overflow:auto;-webkit-user-select:text;user-select:text';
+    var v = (navigator.userAgent.match(/Version\/[\d.]+|Chrome\/[\d.]+/) || ['?'])[0]; d.innerHTML = '<b style="font-size:24px">Ойын ашылмады</b><p>Бетті жаңартып көр. Болмаса, құрылғыны жаңарт: Настройки → Основные → Обновление ПО.</p><p><button style="font:700 18px Arial;padding:14px 22px;border:0;border-radius:12px;background:#ff5436;color:#fff" onclick="location.reload()">Қайта ашу</button></p><p style="opacity:.7;font-size:14px"></p>'; d.lastChild.textContent = v + ' | ' + String(why || '').slice(0, 300); document.body.appendChild(d);
+  };
+  window.addEventListener('error', function (e) { var t = e.target, own = function (u) { return String(u || '').indexOf(location.origin) === 0; }; if (t && t.tagName === 'SCRIPT') { if (own(t.src)) window.bootError('file: ' + t.src); } else if (e.message && own(e.filename) && !/ResizeObserver/.test(e.message)) window.bootError(e.message + ' ' + e.filename.split('/').pop() + ':' + e.lineno); }, true);
+})();
+</script>
 </head><body>
 <div id="stage">
 <canvas id="gl"></canvas>

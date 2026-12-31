@@ -1,5 +1,5 @@
 // Infinity Mall and Baizaar on their real footprints. Infinity follows press photos of the building; Baizaar has only its plan, three low floors and panel walls to go by.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { Geo, rgb, canvas, tex, sign, speckle, patch } from './gfx.js';
 export const MALLS = { infinity: { p: [-1570.2, -105.8], h: 16.4, g: 4.3, name: 'INFINITY MALL', door: [-1725.4, -118.3], w: 20 }, baizaar: { p: [-316.8, -458.4], h: 12.6, g: 4.1, name: 'BAIZAAR', door: [-373.2, -328], w: 17 } };
 export const which = (x, z) => Object.keys(MALLS).find(k => Math.hypot(MALLS[k].p[0] - x, MALLS[k].p[1] - z) < 1.5);

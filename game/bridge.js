@@ -1,5 +1,5 @@
 // The Central bridge: the deck climbs over both embankment streets and the Ural.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { Geo, rgb, uni, patch } from './gfx.js';
 const HW = 9.9, TOP = 6.2, sm = t => t * t * (3 - 2 * t);
 export class Bridge {

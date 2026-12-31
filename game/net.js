@@ -1,5 +1,5 @@
 // Shared server. Inside Claude it uses the page's live room; on your own hosting it uses server/server.js over WebSocket.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { Car, MODELS, PAINTS, cleanName, cleanPlate } from './cars.js';
 import { Person, ALL } from './people.js';
 import { seat } from './cabin.js';

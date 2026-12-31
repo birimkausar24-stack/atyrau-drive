@@ -1,5 +1,5 @@
 // Wanted level: up to five stars, up to five patrol cars, officers on foot.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { Car, MODELS } from './cars.js';
 import { Person } from './people.js';
 import { canvas, tex } from './gfx.js';

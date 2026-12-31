@@ -1,5 +1,5 @@
 // Other cars, pedestrians and traffic lights.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { MODELS, model, skin, paintMat, PAINTS } from './cars.js';
 import { Geo, rgb, org } from './gfx.js';
 import { Person, CROWD } from './people.js';

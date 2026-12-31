@@ -1,5 +1,5 @@
 // Real car models (see CREDITS in places.js), prepared by tools/cars, and people.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { canvas, tex } from './gfx.js';
 import { MeshoptDecoder as D } from './lib/meshopt_js.js';
 // pf, pr: height of the front and rear number plate; hl, tl: lamps [x, y, z]

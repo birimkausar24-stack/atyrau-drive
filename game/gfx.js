@@ -1,5 +1,5 @@
 // Shared graphics helpers: textures, patched materials (snow, macro noise), geometry builder.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 export const uni = { snow: { value: 0 }, night: { value: 0 }, lit: { value: .4 }, time: { value: 0 }, wet: { value: 0 }, det: { value: null }, sd: { value: new T.Vector3(0, 1, 0) }, sc: { value: new T.Color(1, 1, 1) } };
 // floating origin: the scene root is moved so that numbers near the player stay small and steady
 export const org = { x: 0, z: 0 };

@@ -1,6 +1,6 @@
 // Film look. The scene is drawn into a float buffer with depth; from these come ambient occlusion, bounced light, screen-space reflections, sun haze and light shafts, then bloom, sharpening and the grade.
 // Materials write (1 - reflectivity) into alpha, see patch() in gfx.js. tier 2 = everything, 1 = light version for phones.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { EffectComposer } from './lib/postprocessing/EffectComposer.js';
 import { Pass, FullScreenQuad } from './lib/postprocessing/Pass.js';
 import { ShaderPass } from './lib/postprocessing/ShaderPass.js';

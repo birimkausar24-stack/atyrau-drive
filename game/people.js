@@ -1,5 +1,5 @@
 // People: Microsoft Rocketbox avatars and motion (MIT), prepared by tools/people.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { tex } from './gfx.js';
 import { MeshoptDecoder as D } from './lib/meshopt_js.js';
 // what the player can wear: five looks for a man, five for a woman

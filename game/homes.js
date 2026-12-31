@@ -1,5 +1,5 @@
 // Close-up parts of every building: entrances, porches, fences, gas pipes, chimneys, signs, lamps.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { Geo, rgb, rnd, canvas, tex, FLOOR, BAY } from './gfx.js';
 import { which } from './malls.js';
 export const SHOPS = [['ДҮКЕН', '#b3261e'], ['ДӘРІХАНА', '#1f8a4c'], ['НАУБАЙХАНА', '#b8702a'], ['АСХАНА', '#8a2f5b'], ['БАНК', '#145a8c'], ['ШАШТАРАЗ', '#5b3a8c'], ['КОФЕ', '#4a2f22'], ['СУПЕРМАРКЕТ', '#c2410c'], ['КИІМ', '#1d1f24'], ['ТІС ДӘРІГЕРІ', '#1786a3'], ['ГҮЛДЕР', '#a02a6b'], ['ТЕЛЕФОНДАР', '#22304a'], ['КІТАПХАНА', '#6b4a1e'], ['КЕҢСЕ', '#4a5660'], ['ДОНЕР', '#a8321a'], ['БАЛАЛАР ӘЛЕМІ', '#d18a12']];

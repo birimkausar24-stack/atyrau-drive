@@ -1,5 +1,5 @@
 // Streams the real region around the player in 500 m tiles, plus hand-made landmarks.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { Geo, patch, canvas, tex, speckle, wallMaterials, BAY, FLOOR, rnd, rgb, sign, uni, sharp, detail as surface } from './gfx.js';
 import { Bridge } from './bridge.js';
 import { detail } from './homes.js';

@@ -1,5 +1,5 @@
 // Driver's seat of every car, and a complete interior for the models that come without one.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { Geo, rgb, canvas, tex } from './gfx.js';
 // s: side of the driver (1 left, -1 right), own: the model has no usable interior
 const D = { camry: { s: -1 }, lc250: {}, lc100: {}, rav4: {}, cobalt: { own: 1 }, gentra: {}, malibu: {}, m3: { own: 1 }, model3: {} };

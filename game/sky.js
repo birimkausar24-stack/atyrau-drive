@@ -1,5 +1,5 @@
 // Sky dome, sun, fog, precipitation. Presets for time of day and weather.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { uni, org } from './gfx.js';
 const C = h => new T.Color(h), H = { // hour, top, horizon, sun, sunI, hemi, exposure, night
   0: ['#1f5f9e', '#f1c9a0', '#ffc488', 4.6, 1.3, 1.12, .12, [-.0, 0], 7.3], 1: ['#1d62bd', '#b4d3ea', '#fff0d8', 5.2, 1.3, .90, 0, 0, 13.8], 2: ['#345f9f', '#f3c096', '#ffb06a', 5.2, 1.4, 1.2, .35, 0, 16.6], 3: ['#0a1530', '#2c3f66', '#a9bff0', 1.3, 2.6, 1.7, 1, 0, 22],

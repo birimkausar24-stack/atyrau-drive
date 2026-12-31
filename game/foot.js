@@ -1,6 +1,6 @@
 // On foot: joystick, action buttons, meeting people, fists and the toy-like sidearm. The walking itself stays in main.js (walk, walkRoom).
 import { X, Y, box } from './stage.js';
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { org } from './gfx.js';
 const TX = {
   kk: { meet: 'ТАНЫСУ', close: 'Жабу', run: 'Жүгіру', use: 'Әрекет', in: 'Міну', out: 'Түсу', punch: 'Соққы', fire: 'Ату', stick: 'Джойстик', fight: 'Адамға соққы жасадың! Полиция шақырылды', shot: 'Атыс! Полиция шақырылды', hi: n => `Сәлем! Менің атым ${n}.`, you: n => `Танысқаныма қуаныштымын, ${n}!`, you0: 'Танысқаныма қуаныштымын!',

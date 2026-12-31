@@ -1,5 +1,5 @@
 // Rooms behind the doors: homes, shops and the two malls. Each is its own small scene with floors, walls and things to use.
-import * as T from 'three';
+import * as T from './lib/three.module.min.js';
 import { Geo, rgb, rnd, canvas, tex, sign, speckle } from './gfx.js';
 import { SHOPS } from './homes.js';
 import { Person, CROWD } from './people.js';
