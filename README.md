@@ -59,6 +59,8 @@ Set-up, once:
 3. Paste `firebase/database.rules.json` into Realtime Database > Rules and publish it.
 4. Put the web app's `firebaseConfig` (with `databaseURL`) into `FIREBASE` in `game/config.js`. It is public by design. Never commit a service account or private key.
 
+The game always runs in one 16:9 stage (`game/stage.js`): bars fill the rest of the window, and on an upright phone the stage is turned sideways.
+
 While `FIREBASE` is `null` the site works for one player, without login.
 
 Code: `online.js` (accounts, save, world, friends), `account.js` (screens), `rtc.js` (voice), `net.js` (drawing other players). Local test: `cd firebase && firebase emulators:start --project demo-atyrau --only auth,database`, serve `game/` on localhost and open `/?emu`.
