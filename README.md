@@ -44,3 +44,23 @@ CC BY-NC-SA модельдерін ақша табуға пайдалануға 
 - `foot.js`: joystick, action buttons, meeting people, fists, pistol. Walking stays in `main.js` (`walk`, `walkRoom`, `camera`), gestures in `Person.over`, falling in `Traffic.strike`.
 - Keys on foot: X run, Shift run (both = sprint), E action, F car, Q punch, G fire.
 - `window.game.hold = 2` stops drawing for tests.
+
+## Public site and online play
+| Part | Where |
+|---|---|
+| Site | GitHub Pages, from `game/` by `.github/workflows/pages.yml` on every push to `main` |
+| Google login | Firebase Authentication |
+| Cloud save, shared world, friends, voice introductions | Firebase Realtime Database, rules in `firebase/database.rules.json` |
+| Voice | WebRTC directly between players (`game/rtc.js`), STUN in `game/config.js` |
+
+Set-up, once:
+1. GitHub: Settings > Pages > Source: **GitHub Actions**, then Actions > Deploy game to GitHub Pages > Run workflow.
+2. Firebase console: enable Google in Authentication, add the site's domain under Authentication > Settings > Authorized domains, create a Realtime Database.
+3. Paste `firebase/database.rules.json` into Realtime Database > Rules and publish it.
+4. Put the web app's `firebaseConfig` (with `databaseURL`) into `FIREBASE` in `game/config.js`. It is public by design. Never commit a service account or private key.
+
+While `FIREBASE` is `null` the site works for one player, without login.
+
+Code: `online.js` (accounts, save, world, friends), `account.js` (screens), `rtc.js` (voice), `net.js` (drawing other players). Local test: `cd firebase && firebase emulators:start --project demo-atyrau --only auth,database`, serve `game/` on localhost and open `/?emu`.
+
+Known limits: the rules limit how fast money can grow and who writes what, but job rewards are still counted in the browser. Traffic, passers-by and police are separate for every player. Without a TURN server voice may fail on some mobile networks.
