@@ -48,7 +48,7 @@ export class Online {
   answer(id, yes) { return D.update(this.ref('/'), { [`requests/${this.id}/${id}`]: null, ...(yes ? { [`friends/${this.id}/${id}`]: true, [`friends/${id}/${this.id}`]: true } : {}) }); }
   unfriend(id) { return D.update(this.ref('/'), { [`friends/${this.id}/${id}`]: null, [`friends/${id}/${this.id}`]: null }); }
   invite(id) { return D.set(this.ref(`invites/${id}/${this.id}`), { w: this.world || 'atyrau', t: D.serverTimestamp() }); }
-  presence() { if (!this.id || this.dead) return; const r = this.ref('status/' + this.id); if (!this.world) { D.remove(r).catch(() => { }); return; } D.onDisconnect(r).remove(); D.set(r, { w: this.world, t: Date.now() }).catch(() => { }); }
+  presence() { if (!this.id || this.dead) return; const r = this.ref('status/' + this.id); if (!this.world) { D.remove(r).catch(() => { }); return; } D.onDisconnect(r).remove(); D.set(r, { w: this.world === 'atyrau' ? 'atyrau' : 'g', t: Date.now() }).catch(() => { }); }
   // ---- shared world: live/<world>/<uid>; the same small surface as the other rooms in net.js
   async join(code) {
     if (!this.id || this.dead) return null; this.leaveWorld(); const w = this.world = code ? 'g-' + code : 'atyrau', base = `live/${w}`, mine = this.ref(`${base}/${this.id}`), map = new Map(), st = {}, offs = [], self = this; let last = '', at = 0;
@@ -61,6 +61,12 @@ export class Online {
     };
     const all = this.ref(base), bad = e => console.warn('world', e?.code); offs.push(D.onChildAdded(all, got, bad), D.onChildChanged(all, got, bad), D.onChildRemoved(all, q => { map.delete(q.key); if (q.key === self.id && !room.gone && !self.dead) setTimeout(() => room.wake(), 50); }, bad)); // somebody closed an older tab of ours: put us back
     this.presence(); if (!this.up) await new Promise((ok, no) => { const t0 = Date.now(), t = setInterval(() => { if (this.up) { clearInterval(t); ok(); } else if (Date.now() - t0 > 9000) { clearInterval(t); no(new Error('offline')); } }, 100); }); return room;
+  }
+  // ---- password rooms: the world's name is a digest of the owner and the password, so nothing about the password is stored and only those who know it find the room
+  async code(uid, pass) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`atyrau|${uid}|${pass}`))); return [...h].slice(0, 18).map(b => (b % 36).toString(36)).join(''); }
+  async room4(nick, pass) { // a friend's room; it exists while somebody plays in it
+    const k = key(cleanName(nick)); if (!nickOk(k)) return { e: 'nof' }; const id = (await D.get(this.ref('nicks/' + k))).val(); if (!id) return { e: 'nof' }; if (id === this.id) return { e: 'self' }; const code = await this.code(id, pass);
+    for (let i = 0; i < 4; i++) { const q = await D.get(this.ref('live/g-' + code)); if (q.exists()) return { code, id, n: await this.name(id) }; await new Promise(r => setTimeout(r, 1200)); } return { e: this.friends.get(id)?.w === 'g' ? 'wrong' : 'empty' };
   }
   leaveWorld() { this.room?.leave(); }
   // ---- WebRTC signalling: sig/<to>/<random>

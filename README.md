@@ -61,6 +61,10 @@ Set-up, once:
 
 The game always runs in one 16:9 stage (`game/stage.js`): bars fill the rest of the window, and on an upright phone the stage is turned sideways.
 
+Text on touch screens is typed on the game's own keyboard (`game/keys.js`), because the phone's keyboard opens upright across the sideways game.
+
+Password servers: the world's name is a digest of the owner's account and the password (`Online.code`). The password itself is only kept in the owner's own save. A room exists while somebody plays in it.
+
 While `FIREBASE` is `null` the site works for one player, without login.
 
 Code: `online.js` (accounts, save, world, friends), `account.js` (screens), `rtc.js` (voice), `net.js` (drawing other players). Local test: `cd firebase && firebase emulators:start --project demo-atyrau --only auth,database`, serve `game/` on localhost and open `/?emu`.
